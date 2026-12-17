@@ -1,0 +1,19 @@
+# Secrets - NEVER commit .env
+.env
+**/.env
+
+# Build & Dependencies
+build/
+**/build/
+.gradle/
+**/.gradle/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# Logs & IDE
+*.log
+.idea/
+*.iml
+.DS_Store
