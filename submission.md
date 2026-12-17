@@ -1,9 +1,9 @@
 # PHIẾU NỘP BÀI – HACKATHON 01 (150 PHÚT)
 
 - **Mã đề:** 01
-- **Họ và tên:** *(Điền họ và tên của bạn)*
-- **Lớp:** *(Điền lớp của bạn)*
-- **Link repository GitHub:** *(Điền link `[Tên Lớp]_AIDD_Hackathon01` của bạn)*
+- **Họ và tên:** Lê Bá Duy
+- **Lớp:** CNTT4
+- **Link repository GitHub:** https://github.com/duydep24022006/CNTT4_AIDD_Hackathon01
 - **Hệ điều hành:** Windows 11 (Win64)
 - **Phiên bản Java, Gradle, Node:** OpenJDK 17.0.19 (Temurin), Gradle 8.10.2, Node.js v24.18.0 (npm 11.16.0), MySQL 8.0.46
 
@@ -240,6 +240,7 @@ Dán kết quả `git log --oneline`, `git diff --stat` (hoặc `git log --stat 
 
 ```text
 === git log --oneline ===
+1efda0e docs: complete submission.md with verification evidence and diff review
 4248684 chore: ignore IDE bin output directory
 a2609e9 feat(frontend): connect PawCare UI to all backend APIs
 1dfb1ea feat(backend): implement stay completion and daily report (problem 3)
