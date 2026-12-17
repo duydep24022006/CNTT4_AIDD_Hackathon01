@@ -5,6 +5,8 @@
 # Build & Dependencies
 build/
 **/build/
+bin/
+**/bin/
 .gradle/
 **/.gradle/
 node_modules/
