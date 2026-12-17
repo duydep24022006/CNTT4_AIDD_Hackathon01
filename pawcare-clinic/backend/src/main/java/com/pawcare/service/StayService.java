@@ -1,6 +1,8 @@
 package com.pawcare.service;
 
+import com.pawcare.dto.CompleteStayRequest;
 import com.pawcare.dto.CreateStayRequest;
+import com.pawcare.dto.DailyReportResponse;
 import com.pawcare.dto.RescheduleHistoryResponse;
 import com.pawcare.dto.RescheduleRequest;
 import com.pawcare.dto.RescheduleResponse;
@@ -27,6 +29,8 @@ public class StayService {
 
   public static final int MAX_CAPACITY_PER_TYPE = 4;
   public static final int MAX_RESCHEDULE_LIMIT = 2;
+  public static final String LOYALTY_CODE_PAW10 = "PAW10";
+  public static final int MAX_PAW10_DISCOUNT = 100_000;
   private static final DateTimeFormatter STRICT_DATE_FORMATTER =
       DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
 
@@ -194,6 +198,81 @@ public class StayService {
     Stay stay = findStayOrThrow(stayId);
     List<RescheduleLog> history = rescheduleLogRepository.findByStayIdOrderByIdAsc(stayId);
     return new RescheduleHistoryResponse(stay, history);
+  }
+
+  @Transactional
+  public Stay completeStay(Long stayId, CompleteStayRequest request) {
+    Stay stay = findStayOrThrow(stayId);
+    if (stay.getStatus() != StayStatus.BOOKED) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          "Only BOOKED stays can be completed (current status: " + stay.getStatus() + ")");
+    }
+
+    String rawCode = (request == null) ? null : request.loyaltyCode();
+    String trimmedCode = (rawCode == null) ? "" : rawCode.trim();
+    String appliedCode = null;
+    int discount = 0;
+
+    if (!trimmedCode.isEmpty()) {
+      if (!LOYALTY_CODE_PAW10.equals(trimmedCode)) {
+        throw new ApiException(
+            HttpStatus.BAD_REQUEST,
+            "Invalid loyalty code '" + trimmedCode + "'");
+      }
+      if (stay.getNights() < 2) {
+        throw new ApiException(
+            HttpStatus.BAD_REQUEST,
+            "Loyalty code PAW10 requires a stay of at least 2 nights (current: " + stay.getNights() + ")");
+      }
+      discount = Math.min((int) Math.round(stay.getTotalPrice() * 0.10), MAX_PAW10_DISCOUNT);
+      appliedCode = LOYALTY_CODE_PAW10;
+    }
+
+    int finalAmount = stay.getTotalPrice() + stay.getTotalFee() - discount;
+    stay.setLoyaltyCode(appliedCode);
+    stay.setDiscount(discount);
+    stay.setFinalAmount(finalAmount);
+    stay.setStatus(StayStatus.COMPLETED);
+    return stayRepository.save(stay);
+  }
+
+  public DailyReportResponse getDailyReport(String rawDate) {
+    LocalDate reportDate = parseStrictDate(rawDate, "date");
+
+    int smallUsed = (int) stayRepository.countByCheckInDateAndKennelTypeAndStatus(
+        reportDate, KennelType.SMALL, StayStatus.BOOKED);
+    int largeUsed = (int) stayRepository.countByCheckInDateAndKennelTypeAndStatus(
+        reportDate, KennelType.LARGE, StayStatus.BOOKED);
+
+    DailyReportResponse.KennelCapacity smallCap = new DailyReportResponse.KennelCapacity(
+        smallUsed, Math.max(0, MAX_CAPACITY_PER_TYPE - smallUsed), MAX_CAPACITY_PER_TYPE);
+    DailyReportResponse.KennelCapacity largeCap = new DailyReportResponse.KennelCapacity(
+        largeUsed, Math.max(0, MAX_CAPACITY_PER_TYPE - largeUsed), MAX_CAPACITY_PER_TYPE);
+
+    List<Stay> completedStays =
+        stayRepository.findByCheckInDateAndStatusOrderByIdAsc(reportDate, StayStatus.COMPLETED);
+
+    int baseRevenue = 0;
+    int totalRescheduleFee = 0;
+    int totalDiscount = 0;
+    int netRevenue = 0;
+
+    for (Stay s : completedStays) {
+      baseRevenue += s.getTotalPrice();
+      totalRescheduleFee += s.getTotalFee();
+      totalDiscount += s.getDiscount();
+      int resolvedFinal = s.getFinalAmount() != null
+          ? s.getFinalAmount()
+          : (s.getTotalPrice() + s.getTotalFee() - s.getDiscount());
+      netRevenue += resolvedFinal;
+    }
+
+    return new DailyReportResponse(
+        reportDate,
+        new DailyReportResponse.CapacityReport(smallCap, largeCap),
+        new DailyReportResponse.RevenueReport(
+            completedStays.size(), baseRevenue, totalRescheduleFee, totalDiscount, netRevenue));
   }
 
   protected Stay findStayOrThrow(Long stayId) {
