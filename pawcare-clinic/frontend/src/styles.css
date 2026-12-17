@@ -1,12 +1,13 @@
 body {
   font-family: system-ui, -apple-system, sans-serif;
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 24px auto;
   padding: 0 16px;
   color: #1e293b;
   background: #f8fafc;
 }
 h1 { color: #b91c1c; margin-bottom: 4px; }
+h4 { margin: 0 0 10px 0; }
 .meta { color: #64748b; margin-bottom: 20px; font-size: 14px; }
 .card {
   background: #fff;
@@ -22,6 +23,7 @@ h1 { color: #b91c1c; margin-bottom: 4px; }
 }
 .filter-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 12px;
 }
@@ -38,10 +40,63 @@ button {
   cursor: pointer;
   font-weight: 600;
 }
-button.secondary { background: #475569; margin-right: 4px; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-th { background: #f1f5f9; }
-.banner { padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+button.secondary { background: #475569; }
+button.success { background: #15803d; }
+button.outline {
+  background: #fff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+button.small {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+th { background: #f1f5f9; white-space: nowrap; }
+.actions-cell { display: flex; flex-wrap: wrap; gap: 4px; }
+.banner { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-weight: 500; }
 .banner.ok { background: #dcfce7; color: #166534; }
 .banner.err { background: #fee2e2; color: #991b1b; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-booked { background: #dbeafe; color: #1e40af; }
+.badge-completed { background: #dcfce7; color: #166534; }
+.badge-cancelled { background: #f1f5f9; color: #475569; }
+.subpanel {
+  margin-top: 14px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+.subpanel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.muted { color: #64748b; margin: 0; font-size: 13px; }
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.report-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 12px;
+}
+.report-box ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.7;
+  font-size: 14px;
+}
